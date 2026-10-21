@@ -83,7 +83,7 @@ export default class Notification {
                     this.#close(this);
                 },
                 (this.#closeDelay as number) * 1000,
-            );
+            ) as unknown as number;
         }
 
         return wait(100).then(() =>

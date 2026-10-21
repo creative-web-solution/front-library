@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 7.1.65
+
+- Force setTimeout return type
+
 ## 7.1.64
 
 - [FocusTrapHelper]: Move file

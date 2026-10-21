@@ -1,6 +1,6 @@
 # Front Library
 
-@version: 7.1.64
+@version: 7.1.65
 
 
 ## Use

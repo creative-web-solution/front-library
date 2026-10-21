@@ -119,7 +119,7 @@ export default class AriaAnnouncementHelper {
         this.#timeoutId = setTimeout(() => {
             this.#isSpeeching = false;
             this.#processMessages();
-        }, this.#timeEstimationInMs(message));
+        }, this.#timeEstimationInMs(message)) as unknown as number;
     }
 
     #updateZone(message: string, $element: HTMLElement): void {

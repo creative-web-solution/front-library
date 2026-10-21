@@ -523,11 +523,17 @@ export default class SliderControls {
                 (this.#options.autoslide as number)) * 1000;
 
         if (this.isAutoSlidePaused) {
-            this.#autoslideTimeoutId = setTimeout(this.#autoslideLoop, delay);
+            this.#autoslideTimeoutId = setTimeout(
+                this.#autoslideLoop,
+                delay,
+            ) as unknown as number;
             return;
         }
 
-        this.#autoslideTimeoutId = setTimeout(this.#makeAutoslide, delay);
+        this.#autoslideTimeoutId = setTimeout(
+            this.#makeAutoslide,
+            delay,
+        ) as unknown as number;
     };
 
     #updateTabs = (
