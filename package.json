@@ -44,5 +44,8 @@
     },
     "bugs": {
         "url": "https://github.com/creative-web-solution/front-library/issues"
+    },
+    "publishConfig": {
+        "tag": "latest-7"
     }
 }
