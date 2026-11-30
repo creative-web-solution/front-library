@@ -11,8 +11,6 @@ export default class FocusTrapHelper {
 
     constructor($element: HTMLElement) {
         this.#$element = $element;
-
-        this.refresh();
     }
 
     focusFirstElement(): void {

@@ -6,17 +6,23 @@
  *
  * @returns New modified list
  */
-export function slice( list: any[], what: any ): any[] {
-    if ( !list || !list.length || !what ) {
+export function slice(list: any[], what: any, all = false): any[] {
+    if (!list) {
         return list;
     }
 
-    const index = list.indexOf( what );
-    const modifiedList = [ ...list ];
+    const index = list.indexOf(what);
 
-    if ( index > -1 ) {
-        modifiedList.splice( index, 1 );
+    if (index === -1) {
+        return list;
     }
+
+    if (all) {
+        return list.filter((item) => item !== what);
+    }
+
+    const modifiedList = [...list];
+    modifiedList.splice(index, 1);
 
     return modifiedList;
 }

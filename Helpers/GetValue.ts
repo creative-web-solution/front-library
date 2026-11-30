@@ -1,18 +1,14 @@
-import { isString, isNumber } from './Type';
-
-
-function cleanFieldsValue( value: any ): string {
-    if ( isString( value ) ) {
+function cleanFieldsValue(value: any): string {
+    if (typeof value === "undefined" || value === null) {
+        return "";
+    } else if (typeof value === "string") {
         return value;
-    }
-    else if ( isNumber( value ) ) {
-        return `${ value }`;
-    }
-    else {
-        return value == null ? '' : value;
+    } else if (typeof value === "number") {
+        return `${value}`;
+    } else {
+        return value?.toString?.() ?? "";
     }
 }
-
 
 /**
  * Get the value of a form field (get from jQuery)
@@ -21,67 +17,79 @@ function cleanFieldsValue( value: any ): string {
  *
  * @returns The value of the form field
  */
-export function getValue( $input: Element ): string | string[] {
-
-    if ( $input.nodeName === 'SELECT' ) {
+export function getValue(
+    $input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+): string | string[] {
+    if ($input instanceof HTMLSelectElement) {
         let value, i;
 
-        const options          = ($input as HTMLSelectElement).options;
-        const index            = ($input as HTMLSelectElement).selectedIndex;
-        const one              = ($input as HTMLSelectElement).type === 'select-one' || index < 0;
+        const options = $input.options;
+        const index = $input.selectedIndex;
+        const one = $input.type === "select-one" || index < 0;
         const values: string[] = [];
-        const max              = one ? index + 1 : options.length;
+        const max = one ? index + 1 : options.length;
 
         i = index < 0 ? max : one ? index : 0;
 
         // Loop through all the selected options
-        for ( ; i < max; i++ ) {
-            const option = options[ i ];
+        for (; i < max; i++) {
+            const option = options[i];
 
             if (
                 // oldIE doesn't update selected after form reset (#2551)
-                ( option.selected || i === index ) &&
+                (option.selected || i === index) &&
                 // Don't return options that are disabled or in a disabled optgroup
                 !option.disabled &&
-                ( !(option.parentNode as HTMLSelectElement).disabled ||
-                    option.parentNode?.nodeName !== 'OPTGROUP' )
+                (!(option.parentNode as HTMLSelectElement).disabled ||
+                    option.parentNode?.nodeName !== "OPTGROUP")
             ) {
                 // Get the specific value for the option
-                value = option.getAttribute('value');
+                value = option.getAttribute("value");
 
-                if ( value == null || typeof value === 'undefined' ) {
+                if (value == null || typeof value === "undefined") {
                     value = option.text;
                 }
 
-                value = cleanFieldsValue( value );
+                value = cleanFieldsValue(value);
 
-                // We don't need an array for one selects
-                if ( one ) {
+                if (one) {
                     return value;
                 }
 
-                // Multi-Selects return an array
-                values.push( value );
+                values.push(value);
             }
         }
 
-        return values;
-    }
-    else if ( ($input as HTMLInputElement).type === 'radio' ) {
+        return $input.type === "select-one" ? "" : values;
+    } else if ($input.type === "radio") {
         let value;
-        const groupFields: NodeList = document.querySelectorAll( `input[name="${ ($input as HTMLInputElement).name }"]` );
+        const $radio = $input as HTMLInputElement;
 
-        for ( let idx = 0, len = groupFields.length; idx < len; ++idx ) {
-            const field: HTMLInputElement = groupFields[ idx ] as HTMLInputElement;
+        if (!$radio.name) {
+            return cleanFieldsValue(
+                $radio.checked && !$radio.disabled ? $radio.value : "",
+            );
+        }
 
-            if ( field.checked && !field.disabled ) {
-                value = field.value;
+        const $groupFields = Array.from(
+            ($radio.form ?? document).querySelectorAll<HTMLInputElement>(
+                `input[type="radio"][name="${CSS.escape($radio.name)}"]`,
+            ),
+        ).filter(($field) => $field.form === $radio.form);
+
+        for (const $field of $groupFields) {
+            if ($field.checked && !$field.disabled) {
+                value = $field.value;
                 break;
             }
         }
 
-        return cleanFieldsValue( value );
+        return cleanFieldsValue(value);
+    } else if ($input.type === "checkbox") {
+        const $checkbox = $input as HTMLInputElement;
+
+        return cleanFieldsValue($checkbox.checked ? $checkbox.value : "");
     }
 
-    return cleanFieldsValue( ($input as HTMLInputElement).value );
+    return cleanFieldsValue(($input as HTMLInputElement).value);
 }

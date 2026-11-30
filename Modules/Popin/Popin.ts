@@ -217,6 +217,10 @@ export default class Popin {
             callback: this.#resizeHandler,
         });
 
+        // Release the focus trap for every popin (inline or Ajax), otherwise
+        // the document "focusin" listener stays active after closing
+        this.#focusControl.clean();
+
         return this.#animations
             .closePopin(this.#$popin)
             .then(this.#hideBackgroundLayer.bind(this))
@@ -571,5 +575,7 @@ export default class Popin {
         if (this.#keyboardControls) {
             this.#keyboardControls.off();
         }
+
+        this.#focusControl.clean();
     }
 }

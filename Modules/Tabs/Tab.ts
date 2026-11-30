@@ -9,6 +9,7 @@ export default class Tab {
     #panel!: HTMLElement;
     #isOpen: boolean = false;
     #originalOpenedState: boolean = false;
+    #originalTabindex: string | null = null;
 
     get isOpened(): boolean {
         return this.#isOpen;
@@ -38,6 +39,7 @@ export default class Tab {
             throw `Unable to find panel element id="${ID}" attributes on tab element`;
         }
 
+        this.#originalTabindex = this.#$tab.getAttribute("tabindex");
         this.#isOpen = this.#originalOpenedState =
             this.#$tab.getAttribute("aria-selected") === "true";
         this.#panel.inert = true;
@@ -64,9 +66,8 @@ export default class Tab {
     #toggleTab = (e: Event): void => {
         e.preventDefault();
 
-        if (this.#isOpen) {
-            this.#closeTab();
-        } else {
+        // An active tab stays open: clicking it again must not hide its panel
+        if (!this.#isOpen) {
             this.#openTab();
         }
     };
@@ -142,10 +143,21 @@ export default class Tab {
             callback: this.#toggleTab,
         });
 
+        off(this.#$tab, {
+            eventsName: "focus",
+            callback: this.#onFocusTab,
+        });
+
         this.#$tab.setAttribute(
             "aria-selected",
             this.#originalOpenedState ? "true" : "false",
         );
+
+        if (this.#originalTabindex === null) {
+            this.#$tab.removeAttribute("tabindex");
+        } else {
+            this.#$tab.setAttribute("tabindex", this.#originalTabindex);
+        }
 
         return this;
     }

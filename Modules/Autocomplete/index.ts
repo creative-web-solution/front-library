@@ -1,5 +1,5 @@
 import { fire, off, on } from "../../Events/EventsManager";
-import { debounce } from "../../Helpers/Debounce";
+import { debounce, DebouncedFunction } from "../../Helpers/Debounce";
 import AbstractAutocompleteAdapter from "./AbstractAutocompleteAdapter";
 import { extend } from "../../Helpers/Extend";
 import { offset } from "../../DOM/Offset";
@@ -71,7 +71,7 @@ export default class Autocomplete<OptionDataType> {
     #comboboxHasVisualFocus: boolean = false;
     #configuration: AutocompleteOptions<OptionDataType>;
     #currentQuery: string = "";
-    #debouncedSourceCall!: (query: string) => Promise<void>;
+    #debouncedSourceCall!: DebouncedFunction<(query: string) => Promise<void>>;
     #hideTimeoutId: number = -1;
     #highlightedOption: OptionType<OptionDataType> | null = null;
     #isDisabled: boolean = false;
@@ -165,7 +165,7 @@ export default class Autocomplete<OptionDataType> {
         this.#debouncedSourceCall = debounce(
             this.#sourceCall,
             this.#configuration.debounceDelay,
-        ) as (query: string) => Promise<void>;
+        );
     }
 
     #initSearchFieldEvents(): void {

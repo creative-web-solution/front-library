@@ -1,7 +1,6 @@
-const CLASS_TO_TYPE: { [ key: string ]: string }  = {};
+const CLASS_TO_TYPE: { [key: string]: string } = {};
 const CORE_TO_STRING = CLASS_TO_TYPE.toString;
-const CORE_HAS_OWN   = CLASS_TO_TYPE.hasOwnProperty;
-
+const CORE_HAS_OWN = CLASS_TO_TYPE.hasOwnProperty;
 
 /**
  * Check the type of an object
@@ -11,10 +10,9 @@ const CORE_HAS_OWN   = CLASS_TO_TYPE.hasOwnProperty;
  *
  * @returns true if the object is in the asked type
  */
-export function isType( obj: any, type: string ): boolean {
-    return Object.prototype.toString.call( obj ).indexOf( type ) > -1;
+export function isType(obj: any, type: string): boolean {
+    return Object.prototype.toString.call(obj).indexOf(type) > -1;
 }
-
 
 /**
  * Return true if the objec is an Array
@@ -22,10 +20,9 @@ export function isType( obj: any, type: string ): boolean {
  * @example
  * boolean = isArray( obj )
  */
-export function isArray( obj: any ): boolean {
-    return isType(obj, 'Array');
+export function isArray(obj: any): boolean {
+    return isType(obj, "Array");
 }
-
 
 /**
  * Return true if the object is a Function
@@ -33,10 +30,9 @@ export function isArray( obj: any ): boolean {
  * @example
  * boolean = isFunction( obj )
  */
-export function isFunction( obj: any ): boolean {
-    return isType(obj, 'Function');
+export function isFunction(obj: any): boolean {
+    return isType(obj, "Function");
 }
-
 
 /**
  * Return true if the object is a String
@@ -44,10 +40,9 @@ export function isFunction( obj: any ): boolean {
  * @example
  * boolean = isString( obj )
  */
-export function isString( obj: any ): boolean {
-    return isType( obj, 'String' );
+export function isString(obj: any): boolean {
+    return isType(obj, "String");
 }
-
 
 /**
  * Return true if the object is a Number
@@ -55,41 +50,14 @@ export function isString( obj: any ): boolean {
  * @example
  * boolean = isNumber( obj )
  */
-export function isNumber( obj: any ): boolean {
-    return isType( obj, 'Number' );
+export function isNumber(obj: any): boolean {
+    return isType(obj, "Number");
 }
 
-
-
-'Boolean Number String Function Array Date RegExp Object Error'
-    .split( ' ' )
-    .forEach( function( name ) {
-        CLASS_TO_TYPE[ `[object ${ name }]` ] = name.toLowerCase();
-    } );
-
-
-
-
-/**
- * Return true if obj is `{}` or an object created with "new Object"
- */
-export function isPlainObject( obj: any ): boolean {
-    // Detect obvious negatives
-    // Use toString instead of jQuery.type to catch host objects
-    if ( !obj || CORE_TO_STRING.call( obj ) !== "[object Object]" ) {
+export const isPlainObject = (v: unknown): v is PlainObject => {
+    if (v === null || typeof v !== "object") {
         return false;
     }
-
-    const proto = Object.getPrototypeOf( obj );
-
-    // Objects with no prototype (e.g., `Object.create( null )`) are plain
-    if ( !proto ) {
-        return true;
-    }
-
-    // Objects with prototype are plain iff they were constructed by a global Object function
-    const Ctor = CORE_HAS_OWN.call( proto, "constructor" ) && proto.constructor;
-
-    return typeof Ctor === "function" && CORE_HAS_OWN.toString.call( Ctor ) === CORE_HAS_OWN.toString.call( Object );
-}
-
+    const proto = Object.getPrototypeOf(v);
+    return proto === null || proto === Object.prototype;
+};

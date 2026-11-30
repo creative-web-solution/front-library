@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 7.1.66
+
+- [isEmpty]: Fix bug with array value
+- Update Extends
+- Add types
+- [Tabs]: Fix click on active tab closing it and leaving no panel displayed
+- [Tabs]: `destroy()` now removes the focus listener and restores the original `tabindex`
+- [Popin]: Release the focus trap when closing inline popins and on `destroy()`; the trap is no longer activated before the popin is opened
+- [SliderControls]: Set `aria-live="polite"` (instead of the invalid "live") when autoplay is paused
+- [SliderControls]: Stop the autoslide timer while paused and restart a full delay on resume
+
 ## 7.1.65
 
 - Force setTimeout return type

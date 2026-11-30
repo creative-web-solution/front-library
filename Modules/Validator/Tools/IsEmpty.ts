@@ -1,13 +1,11 @@
 const emptyRe = /(^$)|(^[\s]*$)/i;
 
-/**
- * Test if there is a value
- *
- * @see extra/modules/validator.md for details
- */
-export default function isEmpty( value: string | string[] ): boolean {
-    if ( Array.isArray( value ) ) {
-        return value.length > 0;
+export default function isEmpty(value: Nullable<string | string[]>): boolean {
+    if (typeof value === "undefined" || value === null) {
+        return true;
     }
-    return emptyRe.test( value );
+    if (Array.isArray(value)) {
+        return value.length === 0;
+    }
+    return emptyRe.test(value);
 }

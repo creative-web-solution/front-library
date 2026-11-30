@@ -86,7 +86,7 @@ export class Slide {
         this.#$slide.setAttribute("role", "group");
         this.#$slide.setAttribute("aria-roledescription", "slide");
         this.#$slide.setAttribute(
-            "aria-rlabel",
+            "aria-label",
             options.slideAriaLabel
                 .replace("%p", String(this.position))
                 .replace("%t", String(options.nbSlides)),

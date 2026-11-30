@@ -53,6 +53,7 @@ export default class SliderControls {
     #hasHoverOnSlider: boolean = false;
     #hasFocusOnTabs: boolean = false;
     #hasFocusOnButtons: boolean = false;
+    #wasAutoSlidePaused: boolean = false;
 
     get slider(): Slider {
         return this.#slider;
@@ -424,11 +425,29 @@ export default class SliderControls {
     };
 
     #onAutoplayChange(): void {
-        this.#options.onAutoplayChange?.(!this.isAutoSlidePaused);
+        const isPaused = this.isAutoSlidePaused;
+
+        this.#options.onAutoplayChange?.(!isPaused);
         this.#slider.$list.setAttribute(
             "aria-live",
-            this.isAutoSlidePaused ? "live" : "off",
+            isPaused ? "polite" : "off",
         );
+
+        if (isPaused === this.#wasAutoSlidePaused) {
+            return;
+        }
+        this.#wasAutoSlidePaused = isPaused;
+
+        if (!this.#isAutoslideEnabled) {
+            return;
+        }
+
+        // Stop the timer while paused, restart a full delay on resume
+        if (isPaused) {
+            clearTimeout(this.#autoslideTimeoutId);
+        } else {
+            this.#autoslideLoop();
+        }
     }
 
     /**
@@ -500,7 +519,6 @@ export default class SliderControls {
 
     #makeAutoslide = (): void => {
         if (this.isAutoSlidePaused) {
-            this.#autoslideLoop();
             return;
         }
         this.#slider.next().then(() => {
@@ -514,21 +532,14 @@ export default class SliderControls {
         clearTimeout(this.#autoslideTimeoutId);
         const currentSlide = this.#slider.getCurrentSlide();
 
-        if (!currentSlide) {
+        // The loop is restarted by #onAutoplayChange when the pause ends
+        if (!currentSlide || this.isAutoSlidePaused) {
             return;
         }
 
         const delay =
             ((currentSlide.delay as number) ||
                 (this.#options.autoslide as number)) * 1000;
-
-        if (this.isAutoSlidePaused) {
-            this.#autoslideTimeoutId = setTimeout(
-                this.#autoslideLoop,
-                delay,
-            ) as unknown as number;
-            return;
-        }
 
         this.#autoslideTimeoutId = setTimeout(
             this.#makeAutoslide,

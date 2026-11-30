@@ -23,3 +23,5 @@ type Nullable<T> = T | null | undefined;
 type NullableRecord<T> = {
     [K in keyof T]: T[K] | null | undefined;
 };
+
+type PlainObject = Record<PropertyKey, unknown>;

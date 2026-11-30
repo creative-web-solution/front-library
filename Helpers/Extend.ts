@@ -1,101 +1,110 @@
-import { isFunction, isArray, isPlainObject } from './Type';
+import { isPlainObject } from "./Type";
 
+type UnionToIntersection<U> = (
+    U extends unknown ? (x: U) => void : never
+) extends (x: infer I) => void
+    ? I
+    : never;
 
-/**
- * Extend function from jQuery 3
- */
-function _extend( ...args: any[] ) {
-    let options, name, src, copy, copyIsArray, clone,
-        target = args[ 0 ] || {},
-        i = 1,
-        deep = false;
+type DeepPartial<T> = {
+    [K in keyof T]?: T[K] extends Function | readonly unknown[]
+        ? T[K]
+        : T[K] extends object
+          ? DeepPartial<T[K]>
+          : T[K];
+};
 
-    const length = args.length
+type RequiredKeys<T> = {
+    [K in keyof T]-?: {} extends Pick<T, K> ? never : K;
+}[keyof T];
 
-    // Handle a deep copy situation
-    if ( typeof target === 'boolean' ) {
-        deep = target;
+type CoveredKeys<T, D> = {
+    [K in keyof T]-?: K extends RequiredKeys<D>
+        ? K extends keyof D
+            ? D[K] extends T[K]
+                ? K
+                : never
+            : never
+        : never;
+}[keyof T];
 
-        // Skip the boolean and the target
-        target = args[ i ] || {};
-        i++;
-    }
+type MissingKeys<T, D> = Exclude<RequiredKeys<T>, CoveredKeys<T, D>>;
 
-    // Handle case when target is a string or something (possible in deep copy)
-    if ( typeof target !== 'object' && !isFunction( target ) ) {
-        target = {};
-    }
+type OptionsFor<T, D> = Pick<T, MissingKeys<T, D>> &
+    DeepPartial<Omit<T, MissingKeys<T, D>>>;
 
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-    for ( ; i < length; i++ ) {
+const clone = <V>(v: V): V =>
+    (Array.isArray(v)
+        ? v.map(clone)
+        : isPlainObject(v)
+          ? deepExtend({}, v)
+          : v) as V;
 
-        // Only deal with non-null/undefined values
-        if ( ( options = args[ i ] ) != null ) {
-
-            // Extend the base object
-            for ( name in options ) {
-                copy = options[ name ];
-
-                // Prevent Object.prototype pollution
-                // Prevent never-ending loop
-                if ( name === "__proto__" || target === copy ) {
-                    continue;
-                }
-
-                // Recurse if we're merging plain objects or arrays
-                if ( deep && copy && ( isPlainObject( copy ) ||
-                    ( copyIsArray = isArray( copy ) ) ) ) {
-                    src = target[ name ];
-
-                    // Ensure proper type for the source value
-                    if ( copyIsArray && !isArray( src ) ) {
-                        clone = [];
-                    } else if ( !copyIsArray && !isPlainObject( src ) ) {
-                        clone = {};
-                    } else {
-                        clone = src;
-                    }
-                    copyIsArray = false;
-
-                    // Never move original objects, clone them
-                    target[ name ] = _extend( deep, clone, copy );
-
-                // Don't bring in undefined values
-                } else if ( copy !== undefined ) {
-                    target[ name ] = copy;
-                }
+function deepExtend<T extends object, S extends object[]>(
+    target: T,
+    ...sources: S
+): T & UnionToIntersection<S[number]> {
+    const t = target as PlainObject;
+    for (const source of sources) {
+        if (!isPlainObject(source)) {
+            continue;
+        }
+        for (const key of Object.keys(source)) {
+            if (FORBIDDEN_KEYS.has(key)) {
+                continue;
             }
+
+            const value = source[key];
+            if (value === undefined || value === target) {
+                continue;
+            }
+
+            if (isPlainObject(value) && isPlainObject(t[key])) {
+                deepExtend(t[key] as PlainObject, value);
+                continue;
+            }
+
+            t[key] = clone(value);
         }
     }
-
-    // Return the modified object
-    return target;
+    return target as T & UnionToIntersection<S[number]>;
 }
-
 
 /**
  * Clone the properties of an object and its children (deep copy)
  *
- * @param target - Object to copy
- *
  * @example
  * clonedObject = copy(target)
  */
-export function copy( target: any ): any {
-    return _extend( true, {}, target );
+export function copy(target: any): any {
+    return deepExtend({}, target);
 }
-
 
 /**
  * Merge the properties of an object and its children (deep merge) with others objects.
  * It doesn't modify the target object.
  *
- * @param args - Objects to merge
- *
  * @example
  * extendedObject = extend(target, obj1, obj2)
  */
-export function extend( ...args: any[] ): any {
-    return _extend( true, {}, ...args );
+export function extend(...args: any[]): any {
+    return deepExtend({}, ...args);
 }
 
+/**
+ * Handle merge of default options
+ *
+ * const createConfig = defineDefaults<ConfigType>()({
+ *  prop1: "test",
+ *  ...
+ * })
+ *
+ * const options = createConfig(userOptions)
+ */
+export function defineDefaults<T extends object>() {
+    return <D extends DeepPartial<T>>(defaults: D) =>
+        (options: OptionsFor<T, D>): T =>
+            deepExtend({}, defaults, options) as T;
+}
